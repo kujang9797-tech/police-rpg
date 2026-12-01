@@ -1539,6 +1539,44 @@ html,body{font-family:var(--f-ui);letter-spacing:-.15px;-webkit-font-smoothing:a
 .mhp i.low{background:linear-gradient(180deg,#ffb49a,#e83a1e 45%,#98160a);animation:lowPulse .7s ease-in-out infinite}
 @keyframes lowPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.45)}}
 
+/* ---------- 우상단 상시 패널 제거 → 작은 퀘스트 버튼 ---------- */
+.monplate{display:none !important}
+.qbtn{
+  position:absolute;right:12px;top:12px;z-index:22;font:inherit;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  width:58px;height:52px;border-radius:6px;color:#eaf2ff;
+  background:linear-gradient(180deg,#4a5b7e 0%,#2a3550 48%,#1a2236 52%,#2b3852 100%);
+  border:1px solid #9fb2d0;
+  box-shadow:0 2px 5px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.28);
+}
+.qbtn em{font-style:normal;font-size:19px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.8))}
+.qbtn span{font-size:9px;font-weight:700;color:#dfe9ff;text-shadow:0 1px 2px #000}
+.qbtn:active{transform:translateY(1px)}
+.qi-box{display:flex;align-items:flex-end;gap:8px;background:linear-gradient(180deg,#f6f9ff,#e2e9f4);
+  border:2px solid #9aa8c0;border-radius:5px;padding:8px 10px}
+.qi-box .qi-l{flex:1;min-width:0}
+.qi-box .qi-l b{display:block;font-size:12.5px;color:#22304a}
+.qi-box .qi-l span{display:block;font-size:10px;color:#5a6a86;margin-top:2px}
+.qi-box .qi-r{font-size:10.5px;color:#2f4258;white-space:nowrap}
+.qi-box .qi-r b{font-size:14px;color:#c04a12}
+.qi-bar{height:10px;margin-top:6px;background:#0d1322;border:1px solid #5a6c8c;border-radius:3px;overflow:hidden;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.8)}
+.qi-bar i{display:block;height:100%;background:linear-gradient(180deg,#b8e8ff,#4aa0e0 50%,#2d70b0);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.qi-bar.lime i{background:linear-gradient(180deg,#d8ff9a,#8fd63c 46%,#5fa020)}
+.qi-job{font-size:11.5px;font-weight:800;color:#2f4258;margin:2px 0 4px}
+.qi-job span{font-weight:700;font-size:9.5px;color:#7a8aa4;margin-left:5px}
+.qi-list{margin:0;padding:0;list-style:none}
+.qi-list li{font-size:11px;color:#3a4a66;display:flex;gap:6px;align-items:baseline;padding:3px 0;line-height:1.5}
+.qi-list li b{font-size:12px}
+.qi-list li.ok{color:#2d6a14}
+.qi-list li.no{color:#8a5a2a}
+@media (max-width:640px){
+  .qbtn{right:8px;top:8px;width:50px;height:46px}
+  .qbtn em{font-size:16px}
+  .qbtn span{font-size:8px}
+}
+
 </style>
 </head>
 <body>
@@ -1689,6 +1727,8 @@ html,body{font-family:var(--f-ui);letter-spacing:-.15px;-webkit-font-smoothing:a
       <div class="sheet-foot"><button type="button" class="btn navy" data-act="sheet:close">닫기 (Esc)</button></div>
     </div>
   </div>
+
+  <button type="button" class="qbtn" id="btnQuest" data-act="tab" data-arg="questinfo"><em>📜</em><span>퀘스트</span></button>
 
   <div class="placebar" id="placeBar" hidden></div>
 
@@ -3105,7 +3145,7 @@ function renderBossBars(){
    ============================================================ */
 var SHEET_TITLE={
   map:'📋 사냥 스테이지', quest:'📜 일일 퀘스트', log:'📖 기록', save:'💾 백업 / 복원',
-  auto:'⏱️ 자동사냥', promote:'🎖️ 전직관 · 김비서', world:'🗺️ 수험 월드맵',
+  auto:'⏱️ 자동사냥', promote:'🎖️ 전직관 · 김비서', world:'🗺️ 수험 월드맵', questinfo:'📜 퀘스트 알리미',
   lib:'📚 암기 서고 · 도서관', quiz:'🎲 오늘의 O/X'
 };
 
@@ -3135,6 +3175,7 @@ function renderSheet(){
   else if(sheetName==='promote') html=sheetPromote();
   else if(sheetName==='lib') html=sheetLib();
   else if(sheetName==='quiz') html=sheetQuiz();
+  else if(sheetName==='questinfo') html=sheetQuestInfo();
   var sc=b.scrollTop;
   b.innerHTML=html;
   b.scrollTop=sc;
@@ -5206,6 +5247,56 @@ function btnFlash(id){
 function autoRate(){
   var mul=placeBuff();
   return {exp:EXP_PER_HOUR*mul, gold:GOLD_PER_HOUR, pages:PAGES_PER_HOUR};
+}
+
+
+/* ---------- 퀘스트 알리미 (우상단 버튼 → 모달) ---------- */
+function sheetQuestInfo(){
+  var home=isHome(), rank=ST.rank||1, wid=huntWorld();
+  var stg=home?null:curStage();
+  var alive=aliveList().length, total=FIELD.mons.length;
+  var f=stg?stageFrac(stg,wid):null;
+  var pct=f?f.pct:quickProgPct(wid);
+
+  var out='<div class="sect"><div class="sect-t">오늘의 사냥 목표</div>';
+  out+='<div class="qi-box">'
+    +'<div class="qi-l"><b>'+(home?PLACES[ST.world].icon+' '+PLACES[ST.world].name:(WORLDS[wid].icon+' '+WORLDS[wid].name))+'</b>'
+    +'<span>'+(stg?('Stage '+stg.no+' · '+stg.name+' ('+stg.s+'~'+stg.e+'p)'):(home?'휴식 중 — 진도는 '+WORLDS[wid].name+'로 쌓인다':'완주'))+'</span></div>'
+    +'<div class="qi-r">'+(home?'':('남은 몹 <b>'+alive+'/'+total+'</b>'))+'</div>'
+    +'</div>';
+  out+='<div class="qi-bar"><i style="width:'+pct+'%"></i></div>'
+    +'<div class="hint" style="margin-top:5px">진도 '+pct+'% · 오늘 공부 <b>'+fmtHM(todaySec())+'</b> · 자동사냥 '+(ST.auto.on?'<b>켜짐</b>':'.꺼짐')+'</div>';
+  out+='</div>';
+
+  out+='<div class="sect"><div class="sect-t">전직 조건</div>';
+  var q=nextJobQuest();
+  if(!q){
+    out+='<div class="hint">최종 전직 완료 — 「경찰공무원」 🎖️</div>';
+  }else{
+    var rs=jobReqs(q);
+    out+='<div class="qi-job">'+q.name+' <span>'+q.from+' → '+q.toName+'</span></div><ul class="qi-list">';
+    for(var i=0;i<rs.length;i++){
+      out+='<li class="'+(rs[i].ok?'ok':'no')+'"><b>'+(rs[i].ok?'✔':'▢')+'</b>'+rs[i].t
+        +(q.reqs[i].k==='lv'?' (현재 Lv.'+ST.level+')':(q.reqs[i].k==='round'?' (현재 '+rs[i].cur+'개)':''))+'</li>';
+    }
+    out+='</ul>';
+  }
+  out+='</div>';
+
+  var s2=qnpcState(), done=questsDoneCount(), tot=ST.quests.length;
+  out+='<div class="sect"><div class="sect-t">김비서의 오늘 퀘스트 '+done+'/'+tot+'</div>';
+  out+='<div class="qi-bar lime"><i style="width:'+(tot?Math.round(done/tot*100):0)+'%"></i></div><ul class="qi-list">';
+  for(var j=0;j<ST.quests.length;j++){
+    var qq=ST.quests[j];
+    out+='<li class="'+(qq.d?'ok':'no')+'"><b>'+(qq.d?'✔':'▢')+'</b>'+esc(qq.t)+'</li>';
+  }
+  out+='</ul>';
+  out+='<div class="btnrow" style="margin-top:6px">'
+    +'<button type="button" class="btn '+(questsAllDone()&&!s2.turnedIn?'gold':'ghost')+'" data-act="npc:turnin">'
+    +(s2.turnedIn?'오늘 완료 보고 끝':'🎁 완료 보고 (+30G)')+'</button>'
+    +'<button type="button" class="btn navy" data-act="tab" data-arg="quest">퀘스트 관리</button></div>';
+  out+='</div>';
+  return out;
 }
 
 
