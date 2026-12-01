@@ -1,6 +1,6 @@
 # police-rpg
 
-장근욱의 경찰수험 공부 RPG v5 — 필드·포탈·월드맵 (단일 HTML 앱)
+장근욱의 경찰수험 공부 RPG v6 — 다몽·도서관·수험 월드맵·전투·걷기 (단일 HTML 앱)
 
 - 사용 주소: https://kujang9797-tech.github.io/police-rpg/
 - 아이폰 사파리에서 열고 **공유 → 홈 화면에 추가**하면 앱처럼 실행됩니다.
