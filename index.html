@@ -1521,6 +1521,24 @@ html,body{font-family:var(--f-ui);letter-spacing:-.15px;-webkit-font-smoothing:a
   .monplate:before{top:-13px}
 }
 
+/* ---------- 우상단 : 퀘스트 알리미 ---------- */
+.monplate:before{content:"QUEST"}
+.monplate{border-color:#4d6fa8}
+.mp-hp{height:8px;border:1px solid #05070c;background:#1a1210;box-shadow:inset 0 1px 2px rgba(0,0,0,.9)}
+.mp-hp i{background:linear-gradient(180deg,#ffd07a,#ff8a3a 46%,#d8451c);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.mp-hp i.mid{background:linear-gradient(180deg,#ffe08a,#f2b028 46%,#c07810)}
+.mp-hp i.low{background:linear-gradient(180deg,#ffb08a,#e8482a 46%,#a01c08)}
+.monplate.rest .mp-hp,.monplate.peace .mp-hp{display:none}
+.monplate.rest{border-color:#5a7a52}
+.monplate.peace{border-color:#b09a3a}
+/* 몬스터 머리 위 HP : 얇고 선명하게 */
+.mhp{width:clamp(44px,4.6vw,64px);height:7px;border:1px solid #05070c;border-radius:2px;
+  background:#160f0d;box-shadow:0 1px 3px rgba(0,0,0,.75),inset 0 1px 2px rgba(0,0,0,.8)}
+.mhp i{background:linear-gradient(180deg,#ffcf7a,#ff7a2a 45%,#d83a12);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.mhp i.mid{background:linear-gradient(180deg,#ffe58a,#f0a81a 45%,#b46a08)}
+.mhp i.low{background:linear-gradient(180deg,#ffb49a,#e83a1e 45%,#98160a);animation:lowPulse .7s ease-in-out infinite}
+@keyframes lowPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.45)}}
+
 </style>
 </head>
 <body>
@@ -4824,22 +4842,14 @@ function renderFieldHud(){
   if(!mp) return;
   var home=isHome(), rank=ST.rank||1, wid=huntWorld();
   var mh=$('monHp'), mn=$('monName'), ml=$('monLv'), mpc=$('monPct');
+  var stg=home?null:curStage();
+  mp.className='monplate';
   if(home){
     mp.className='monplate rest';
-    if(ST.world==='library'){
-      mn.textContent='📚 암기 서고 · 열람 중';
-      ml.textContent='자료 3권';
-      mpc.textContent='암기 서고를 열어 복습하자';
-    }else if(ST.world==='damong'){
-      mn.textContent='🏮 다몽 · 휴식 중';
-      ml.textContent='꼬치';
-      mpc.textContent='한 점 먹고 다시 가자';
-    }else{
-      mn.textContent='💤 휴식 모드 · 몬스터 없음';
-      ml.textContent='내 방';
-      mpc.textContent='진도는 '+WORLDS[wid].name+'로 쌓인다';
-    }
+    mn.textContent=PLACES[ST.world].icon+' '+PLACES[ST.world].name+' · '+(ST.world==='library'?'암기 서고':(ST.world==='damong'?'꼬치 휴식':'내 방'));
+    ml.textContent='휴식';
     mh.style.width='0%'; mh.className='';
+    mpc.textContent='오늘 '+fmtHM2(todaySec())+' · 진도 '+quickProgPct(wid)+'%';
     return;
   }
   if(rank>=3){
@@ -4847,34 +4857,31 @@ function renderFieldHud(){
     mn.textContent='🫡 합격 · 평화 모드';
     ml.textContent='Lv.60';
     mh.style.width='100%'; mh.className='';
-    mpc.textContent='정복 입은 사람은 몬스터를 잡지 않는다';
+    mpc.textContent='오늘 '+fmtHM2(todaySec())+' · 진도 100%';
     return;
   }
+  var alive=aliveList().length, total=FIELD.mons.length;
   if(!FIELD.mons.length){
-    mp.className='monplate rest';
     mn.textContent='🏆 '+WORLDS[wid].name+' 완주';
-    ml.textContent='ALL CLEAR';
-    mh.style.width='0%'; mh.className='';
+    ml.textContent='완주';
+    mh.style.width='100%'; mh.className='';
     mpc.textContent='김비서에게 회독을 올려 달라고 해';
     return;
   }
-  var alive=aliveList().length;
-  var t=ensureTarget();
-  mp.className='monplate';
-  if(!t){
-    var stg=curStage();
-    mn.textContent=FIELD.wavePending?'🌊 새 웨이브 준비 중':'리젠 대기';
-    ml.textContent=stg?('Lv.'+monLv(stg,wid)):'';
-    mh.style.width='0%'; mh.className='';
-    mpc.textContent='생존 0/'+FIELD.mons.length;
-    return;
-  }
-  mn.textContent=t.title;
-  ml.textContent='Lv.'+t.lv;
-  mh.style.width=Math.max(0,t.hp)+'%';
-  mh.className=t.hp<=20?'low':(t.hp<=50?'mid':'');
-  mpc.textContent='HP '+Math.round(t.hp)+'% · 생존 '+alive+'/'+FIELD.mons.length;
+  var f=stg?stageFrac(stg,wid):null;
+  mn.textContent=stg?('📋 Stage '+stg.no+' · '+stg.name):'📋 사냥 진행';
+  ml.textContent='남은 몹 '+alive+'/'+total;
+  var pct=f?f.pct:quickProgPct(wid);
+  mh.style.width=pct+'%';
+  mh.className=pct<34?'low':(pct<67?'mid':'');
+  mpc.textContent='오늘 '+fmtHM2(todaySec())+' · 진도 '+pct+'%';
 }
+function quickProgPct(wid){
+  var tot=0, got=0;
+  for(var i=0;i<WORLDS[wid].subs.length;i++){ tot+=WORLDS[wid].subs[i].total; got+=progOf(WORLDS[wid].subs[i].id,wid); }
+  return tot?Math.round(got/tot*100):0;
+}
+
 function renderBossBars(){
   if(!ST) return;
   var wid=huntWorld();
