@@ -1,5 +1,5 @@
-/* 경찰수험 RPG v6 — 오프라인 지원 서비스 워커 */
-const CACHE = 'police-rpg-v6-1';
+/* 경찰수험 RPG v9 — 오프라인 지원 서비스 워커 */
+const CACHE = 'police-rpg-v9-1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
