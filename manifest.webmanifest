@@ -1,10 +1,10 @@
 {
-  "name": "장근욱의 경찰수험 RPG v5",
-  "short_name": "경찰RPG v5",
+  "name": "장근욱의 경찰수험 RPG",
+  "short_name": "경찰RPG",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#06080e",
   "theme_color": "#06080e",
   "lang": "ko",
