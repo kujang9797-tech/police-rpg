@@ -6069,9 +6069,19 @@ RAY_POS = {x:0.4630, y:0.3920, w:0.1795, h:0.1710};
 SPR.raykey = SPR.raykey || '';
 
 /* ---------- 4) 최상단 상태 렌더 ---------- */
+function seoulHM(){
+  var d=new Date();
+  try{
+    var f=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    var t=f.format(d);
+    var m=t.match(/(\d{1,2}):(\d{2})/);
+    if(m) return pad2(+m[1])+':'+m[2];
+  }catch(e){}
+  return pad2(d.getHours())+':'+pad2(d.getMinutes());
+}
 function renderClock(){
   var d=new Date();
-  var hm=pad2(d.getHours())+':'+pad2(d.getMinutes());
+  var hm=seoulHM();
   var c=$('clock'); if(c) c.textContent=hm;
   var hc=$('homeClock'); if(hc) hc.textContent=hm;
   var dn=$('dayname'); if(dn){
